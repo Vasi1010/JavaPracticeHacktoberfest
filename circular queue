@@ -1,0 +1,163 @@
+/**
+ * This class implements a Circular Queue in Java.
+ * It also includes a main method to demonstrate its functionality.
+ */
+public class CircularQueue {
+
+    private int[] arr;
+    private int size;
+    private int front;
+    private int rear;
+
+    /**
+     * Constructor
+     * @param capacity The maximum size of the queue
+     */
+    public CircularQueue(int capacity) {
+        this.size = capacity;
+        arr = new int[size];
+        front = -1; // -1 indicates the queue is empty
+        rear = -1;  // -1 indicates the queue is empty
+    }
+
+    /**
+     * Checks if the queue is full.
+     * @return true if full, false otherwise.
+     */
+    public boolean isFull() {
+        // This condition checks if the rear has wrapped around to the
+        // position right behind the front.
+        return (rear + 1) % size == front;
+    }
+
+    /**
+     * Checks if the queue is empty.
+     * @return true if empty, false otherwise.
+     */
+    public boolean isEmpty() {
+        return front == -1;
+    }
+
+    /**
+     * Adds an element to the rear of the queue.
+     * @param value The integer to add.
+     */
+    public void enqueue(int value) {
+        if (isFull()) {
+            System.out.println("Error: Queue is full. Cannot enqueue " + value);
+        } else {
+            if (isEmpty()) {
+                front = 0; // If it's the first element, set front to 0
+            }
+            // Move rear in a circular manner
+            rear = (rear + 1) % size;
+            arr[rear] = value;
+            System.out.println("Enqueued: " + value);
+        }
+    }
+
+    /**
+     * Removes and returns the element from the front of the queue.
+     * @return The element at the front, or -1 if empty.
+     */
+    public int dequeue() {
+        if (isEmpty()) {
+            System.out.println("Error: Queue is empty. Cannot dequeue.");
+            return -1; // Return a sentinel value
+        } else {
+            int result = arr[front];
+            
+            if (front == rear) {
+                // This was the last element, reset the queue to empty
+                front = -1;
+                rear = -1;
+            } else {
+                // Move front in a circular manner
+                front = (front + 1) % size;
+            }
+            System.out.println("Dequeued: " + result);
+            return result;
+        }
+    }
+
+    /**
+     * Returns the element at the front of the queue without removing it.
+     * @return The element at the front, or -1 if empty.
+     */
+    public int peek() {
+        if (isEmpty()) {
+            System.out.println("Error: Queue is empty. Cannot peek.");
+            return -1; // Return a sentinel value
+        } else {
+            return arr[front];
+        }
+    }
+
+    /**
+     * Displays the elements in the queue from front to rear.
+     */
+    public void display() {
+        if (isEmpty()) {
+            System.out.println("Queue is empty.");
+            return;
+        }
+
+        System.out.print("Queue (Front -> Rear): ");
+        int i = front;
+        while (true) {
+            System.out.print(arr[i] + " ");
+            if (i == rear) {
+                break; // We've printed the last element
+            }
+            i = (i + 1) % size;
+        }
+        System.out.println();
+    }
+
+    // --- Main Method to Demonstrate ---
+    public static void main(String[] args) {
+        CircularQueue q = new CircularQueue(5); // Create a queue of size 5
+
+        q.enqueue(10);
+        q.enqueue(20);
+        q.enqueue(30);
+        q.enqueue(40);
+        q.enqueue(50);
+        q.display(); // Output: Queue (Front -> Rear): 10 20 30 40 50 
+
+        // Try to enqueue when full
+        q.enqueue(60); // Output: Error: Queue is full.
+        
+        System.out.println("---");
+
+        // Dequeue two elements
+        q.dequeue(); // Output: Dequeued: 10
+        q.dequeue(); // Output: Dequeued: 20
+        q.display(); // Output: Queue (Front -> Rear): 30 40 50 
+
+        System.out.println("---");
+
+        // Enqueue two more elements (demonstrates wrap-around)
+        q.enqueue(60); // Output: Enqueued: 60
+        q.enqueue(70); // Output: Enqueued: 70
+        q.display(); // Output: Queue (Front -> Rear): 30 40 50 60 70 
+
+        System.out.println("---");
+        
+        // Check peek
+        System.out.println("Front element is: " + q.peek()); // Output: Front element is: 30
+        
+        System.out.println("---");
+
+        // Dequeue all elements to empty the queue
+        q.dequeue();
+        q.dequeue();
+        q.dequeue();
+        q.dequeue();
+        q.dequeue();
+        q.display(); // Output: Queue is empty.
+        
+        // Try to dequeue when empty
+        q.dequeue(); // Output: Error: Queue is empty.
+    }
+}
